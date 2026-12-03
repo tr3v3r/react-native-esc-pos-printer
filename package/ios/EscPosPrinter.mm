@@ -81,43 +81,63 @@ RCT_EXPORT_METHOD(connect: (nonnull NSString*)target
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-    int result = EPOS2_SUCCESS;
+    // Retrieve the printer object under the lock (fast, non-blocking).
     ThePrinter* thePrinter = nil;
+    int initError = EPOS2_SUCCESS;
     @synchronized (self) {
         thePrinter = [objManager_ getObject:target];
         if (thePrinter == nil) {
-            result = [EposStringHelper getInitErrorResultCode];
-        } else {
-            int result = [thePrinter connect:timeout];
-
-            if(result == EPOS2_SUCCESS) {
-                resolve(nil);
-            } else {
-                reject(@"event_failure", [@(result) stringValue], nil);
-            }
+            initError = [EposStringHelper getInitErrorResultCode];
         }
     }
+
+    if (thePrinter == nil) {
+        reject(@"event_failure", [@(initError) stringValue], nil);
+        return;
+    }
+
+    // Dispatch the blocking SDK connect call to a background thread.
+    // The Epson SDK's connect:timeout: must NOT run on the main thread —
+    // it uses socket callbacks that require the main runloop to spin freely.
+    // With TurboModule (New Architecture) the calling thread can be the main/JS
+    // thread, so we mirror what the Android implementation does: run the
+    // blocking network operation on a background queue.
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        int result = [thePrinter connect:timeout];
+        if (result == EPOS2_SUCCESS) {
+            resolve(nil);
+        } else {
+            reject(@"event_failure", [@(result) stringValue], nil);
+        }
+    });
 }
 
 RCT_EXPORT_METHOD(disconnect: (nonnull NSString*) target
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-    int result = EPOS2_SUCCESS;
+    ThePrinter* thePrinter = nil;
+    int initError = EPOS2_SUCCESS;
     @synchronized (self) {
-        ThePrinter* thePrinter = [objManager_ getObject:target];
+        thePrinter = [objManager_ getObject:target];
         if (thePrinter == nil) {
-            result = [EposStringHelper getInitErrorResultCode];
-        } else {
-            result = [thePrinter disconnect];
+            initError = [EposStringHelper getInitErrorResultCode];
         }
+    }
 
-        if(result == EPOS2_SUCCESS || result == EPOS2_ERR_ILLEGAL) {
+    if (thePrinter == nil) {
+        reject(@"event_failure", [@(initError) stringValue], nil);
+        return;
+    }
+
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        int result = [thePrinter disconnect];
+        if (result == EPOS2_SUCCESS || result == EPOS2_ERR_ILLEGAL) {
             resolve(nil);
         } else {
             reject(@"event_failure", [@(result) stringValue], nil);
         }
-    }
+    });
 }
 
 RCT_EXPORT_METHOD(clearCommandBuffer: (nonnull NSString*) target
