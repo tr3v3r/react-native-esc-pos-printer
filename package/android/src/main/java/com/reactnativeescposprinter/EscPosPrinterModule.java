@@ -79,10 +79,10 @@ public class EscPosPrinterModule extends NativeEscPosPrinterSpec {
     }
 
     @ReactMethod
-    synchronized public void connect(String target, double timeout, Promise promise) {
+    public void connect(String target, double timeout, Promise promise) {
        new Thread(new Runnable() {
             @Override
-            synchronized public void run() {
+            public void run() {
                 ThePrinter thePrinter = thePrinterManager_.getObject(target);
                 if (thePrinter == null) {
                   promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, ""));
@@ -99,10 +99,10 @@ public class EscPosPrinterModule extends NativeEscPosPrinterSpec {
     }
 
    @ReactMethod
-    synchronized public void disconnect(String target, Promise promise) {
+    public void disconnect(String target, Promise promise) {
       new Thread(new Runnable() {
         @Override
-        synchronized public void run() {
+        public void run() {
           ThePrinter thePrinter = thePrinterManager_.getObject(target);
           if (thePrinter == null) {
             promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, ""));
@@ -346,10 +346,10 @@ public class EscPosPrinterModule extends NativeEscPosPrinterSpec {
     }
 
     @ReactMethod
-    synchronized public void getStatus(String target, Promise promise) {
+    public void getStatus(String target, Promise promise) {
       new Thread(new Runnable() {
           @Override
-          synchronized public void run() {
+          public void run() {
             ThePrinter thePrinter = thePrinterManager_.getObject(target);
             if (thePrinter == null) {
               promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, ""));
@@ -366,34 +366,39 @@ public class EscPosPrinterModule extends NativeEscPosPrinterSpec {
     }
 
     @ReactMethod
-    synchronized public void sendData(String target, double timeout, Promise promise) {
-      ThePrinter thePrinter = thePrinterManager_.getObject(target);
-      if (thePrinter == null) {
-        promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, "result"));
-      } else {
-          try {
-            thePrinter.sendData((int) timeout, new PrinterCallback() {
-            @Override
-            public void onSuccess(WritableMap returnData) {
-              promise.resolve(returnData);
-            }
+    public void sendData(String target, double timeout, Promise promise) {
+      new Thread(new Runnable() {
+        @Override
+        public void run() {
+          ThePrinter thePrinter = thePrinterManager_.getObject(target);
+          if (thePrinter == null) {
+            promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, "result"));
+          } else {
+            try {
+              thePrinter.sendData((int) timeout, new PrinterCallback() {
+                @Override
+                public void onSuccess(WritableMap returnData) {
+                  promise.resolve(returnData);
+                }
 
-            @Override
-            public void onError(String errorData) {
-              promise.reject(errorData);
+                @Override
+                public void onError(String errorData) {
+                  promise.reject(errorData);
+                }
+              });
+            } catch(Exception e) {
+              processError(promise, e, "result");
             }
-          });
-        } catch(Exception e) {
-            processError(promise, e, "result");
+          }
         }
-      }
+      }).start();
     }
 
     @ReactMethod
-    synchronized public void getPrinterSetting(String target, double timeout, double type, Promise promise) {
+    public void getPrinterSetting(String target, double timeout, double type, Promise promise) {
         new Thread(new Runnable() {
       @Override
-      synchronized public void run() {
+      public void run() {
           ThePrinter thePrinter = thePrinterManager_.getObject(target);
           if (thePrinter == null) {
             promise.reject(EposStringHelper.getErrorTextData(ERR_INIT, "result"));
