@@ -16,9 +16,8 @@ Pod::Spec.new do |s|
 
   s.source_files = "ios/**/*.{h,m,mm,cpp}"
   s.private_header_files = "ios/generated/**/*.h"
+  # Dynamic framework (ePOS SDK >= 2.35.0). It links its own system dependencies and is embedded by CocoaPods.
   s.vendored_frameworks = "ios/PrinterSDK/libepos2.xcframework"
-  s.libraries = "xml2.2"
-  s.frameworks = "ExternalAccessory", "CoreBluetooth"
 
   install_modules_dependencies(s)
 end

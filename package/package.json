@@ -64,7 +64,7 @@
   "dependencies": {
     "buffer": "6.0.3",
     "p-queue": "7.4.1",
-    "react-native-esc-pos-printer-sdk": "2.31.1",
+    "react-native-esc-pos-printer-sdk": "2.39.0",
     "wordwrapjs": "5.1.0"
   },
   "devDependencies": {
