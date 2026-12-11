@@ -1,6 +1,6 @@
 #ifndef ThePrinter_h
 #define ThePrinter_h
-#import "ePOS2.h"
+#import <libepos2/ePOS2.h>
 
 
 /**
