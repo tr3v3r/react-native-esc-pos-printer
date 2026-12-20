@@ -1,7 +1,7 @@
 #import "EscPosPrinterDiscovery.h"
 #import "EposStringHelper.h"
 
-#import "ePOS2.h"
+#import <libepos2/ePOS2.h>
 
 @interface EscPosPrinterDiscovery() <Epos2DiscoveryDelegate>
     @property (strong, nonatomic) NSMutableArray *printerList;

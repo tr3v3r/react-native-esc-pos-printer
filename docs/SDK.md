@@ -1,7 +1,7 @@
 # EPSON ESC POS Android IOS SDK
 
-Android: <strong>2.27.0</strong>
-iOS: <strong>2.27.0</strong>
+Android: <strong>2.39.0</strong>
+iOS: <strong>2.39.0</strong> (dynamic `libepos2.xcframework`)
 
 Because of GitHub Large Files limitation the SDK for Android and iOS moved to [separate npm package](https://www.npmjs.com/package/react-native-esc-pos-printer-sdk)
 
