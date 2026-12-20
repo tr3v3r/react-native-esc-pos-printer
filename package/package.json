@@ -40,7 +40,8 @@
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
     "prepare": "bob build",
-    "release": "release-it --only-version --no-npm.publish && npm publish --auth-type=web",
+    "release": "release-it --only-version",
+    "publish:npm": "npm login --auth-type=web && npm publish --auth-type=web",
     "postinstall": "node ./scripts/movelib.js"
   },
   "keywords": [
@@ -120,7 +121,7 @@
       "tagName": "v${version}"
     },
     "npm": {
-      "publish": true,
+      "publish": false,
       "skipChecks": true
     },
     "github": {
