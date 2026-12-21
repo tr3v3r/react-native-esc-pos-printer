@@ -94,6 +94,12 @@ function App() {
 
 ```
 
+## Printer emulator (beta)
+
+No printer at hand? Try [react-native-esc-pos-printer-emulator](https://github.com/tr3v3r/react-native-esc-pos-printer-emulator), a virtual Epson TM printer (beta) that the ePOS SDK discovers, connects to and prints to. Receipts appear in a viewer in your browser or in the desktop app.
+
+<img width="700" src="https://raw.githubusercontent.com/tr3v3r/react-native-esc-pos-printer-emulator/main/docs/images/viewer.png" alt="Printer emulator showing a printed receipt" />
+
 ## Documentation
 
 **[https://tr3v3r.github.io/react-native-esc-pos-printer](https://tr3v3r.github.io/react-native-esc-pos-printer)**
