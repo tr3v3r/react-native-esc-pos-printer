@@ -155,6 +155,8 @@ public class EscPosPrinterDiscoveryModule extends NativeEscPosPrinterDiscoverySp
           } catch (IntentSender.SendIntentException sendEx) {
             promise.reject("ERROR", "");
           }
+        } else {
+          promise.reject("ERROR", e.getMessage());
         }
       }
     });
