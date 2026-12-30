@@ -81,10 +81,16 @@ export function enableLocationAccessAndroid10() {
         }
       );
 
-      EscPosPrinterDiscovery.enableLocationSetting().then(() => {
-        removeListeners();
-        res(true);
-      });
+      EscPosPrinterDiscovery.enableLocationSetting().then(
+        () => {
+          removeListeners();
+          res(true);
+        },
+        () => {
+          removeListeners();
+          rej(false);
+        }
+      );
     });
   }
 
